@@ -39,7 +39,7 @@ Screenshots to add before release:
 
 ## Install
 
-You need Moodle 4.5, 5.2 or 5.3 (PostgreSQL, MySQL or MariaDB).
+You need Moodle 4.5, 5.2 or 5.3, on PostgreSQL or MySQL (see *Supported versions* for what was tested).
 
 **From a ZIP file.** The ZIP must hold a single folder named `assessmentsummary`. Build it from the
 repository root with:
@@ -178,8 +178,10 @@ privacy API as a "null provider".
 | 5.2 | 8.3 or later |
 | 5.3 | 8.3 or later |
 
-Tested on PostgreSQL and MariaDB (Moodle 5.3 itself needs PostgreSQL 17 or MariaDB 11.4). The GitHub workflow in `.github/workflows/ci.yml` runs
-`moodle-plugin-ci` on every combination.
+The full PHPUnit and Behat suites pass on Moodle 4.5 with PostgreSQL 16 and with MySQL 8.4 (the
+`mysqli` driver). The GitHub workflow in `.github/workflows/ci.yml` runs `moodle-plugin-ci` on
+PostgreSQL and MariaDB for each Moodle version (Moodle 5.3 itself needs PostgreSQL 17 or MariaDB
+11.4). The plugin has no tables and uses only Moodle's database API.
 
 ## Development
 
