@@ -607,6 +607,37 @@ final class row_builder_test extends \advanced_testcase {
     }
 
     /**
+     * A drop group's label and items have their own table body; rows outside the group are not in it.
+     */
+    public function test_rendered_drop_group_has_own_tbody(): void {
+        global $PAGE;
+        [, , $items] = $this->drop_category();
+        // The group sits between ungrouped rows: Quiz 1, the group, Project report, Final exam.
+        $this->set_sortorder([$this->quizitem, $items['g1'], $items['g2'], $items['g3'], $this->projectitem,
+            $this->examitem]);
+        $html = $PAGE->get_renderer('core')->render_from_template(
+            'block_assessmentsummary/summary',
+            $this->export_for($this->student)
+        );
+        $doc = new \DOMDocument();
+        $doc->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($doc);
+        $label = $xpath->query('//th[@scope="rowgroup"]');
+        $this->assertSame(1, $label->length);
+        $tbody = $label->item(0)->parentNode->parentNode;
+        $this->assertSame('tbody', $tbody->nodeName);
+        $names = [];
+        foreach ($xpath->query('.//th[@scope="row"]', $tbody) as $th) {
+            $names[] = trim($th->textContent);
+        }
+        sort($names);
+        $this->assertSame(['Test 1', 'Test 2', 'Test 3'], $names);
+        // Every assessment row is still rendered, in some tbody.
+        $this->assertSame(6, $xpath->query('//tbody/tr/th[@scope="row"]')->length);
+        $this->assertSame(3, $xpath->query('//tbody')->length);
+    }
+
+    /**
      * The payload carries drop groups and what the What-If needs per row.
      */
     public function test_export_payload_shape(): void {

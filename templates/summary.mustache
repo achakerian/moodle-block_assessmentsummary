@@ -31,6 +31,7 @@
     * datesenabled - whether the Due column is shown
     * colcount - number of columns
     * rows - assessment rows and drop group label rows, in order
+    * segments - the same rows split into table bodies: each drop group (label row first) alone, ungrouped runs alone
     * warning - teacher warning text, or null
     * whatifreason - for teachers, why the What-If is not shown, or null
     * showwhatif - whether the What-If is shown
@@ -49,6 +50,20 @@
         "whatifreason": null,
         "showwhatif": true,
         "whatifjson": "",
+        "segments": [
+            {"isgroup": false, "rows": [
+                {"islabel": false, "id": 1, "name": "Quiz 1", "url": null, "hiddenfromstudents": false,
+                 "ingroup": false, "extracredit": false, "hasweight": true, "weight": "10", "due": "No date set",
+                 "hasbox": true}
+            ]},
+            {"isgroup": true, "rows": [
+                {"islabel": true, "groupid": 7, "name": "Weekly tests", "hasweight": true, "weight": "30",
+                 "droplowest": "Lowest 1 dropped", "hasbox": false},
+                {"islabel": false, "id": 2, "name": "Test 1", "url": null, "hiddenfromstudents": false,
+                 "ingroup": true, "groupid": 7, "extracredit": false, "hasweight": false, "weight": "",
+                 "due": "No date set", "hasbox": true}
+            ]}
+        ],
         "rows": [
             {"islabel": false, "id": 1, "name": "Quiz 1", "url": "https://example.com/mod/assign/view.php?id=1",
              "hiddenfromstudents": false, "ingroup": false, "extracredit": false, "hasweight": true,
@@ -81,7 +96,8 @@
                 {{/datesenabled}}
             </tr>
         </thead>
-        <tbody>
+        {{#segments}}
+        <tbody{{#isgroup}} class="block_assessmentsummary-group"{{/isgroup}}>
             {{#rows}}
             {{#islabel}}
             <tr class="block_assessmentsummary-grouplabel">
@@ -112,6 +128,7 @@
             {{/islabel}}
             {{/rows}}
         </tbody>
+        {{/segments}}
     </table>
     {{#whatifreason}}
     <p class="block_assessmentsummary-whatifreason small">{{whatifreason}}</p>

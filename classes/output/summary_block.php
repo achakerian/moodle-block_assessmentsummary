@@ -122,6 +122,7 @@ final class summary_block implements \renderable, \templatable {
 
         return [
             'title' => $this->format_name($this->title()),
+            'segments' => self::segments($rows),
             'showweights' => $showweights,
             'datesenabled' => $datesenabled,
             'colcount' => 1 + (int) $showweights + (int) $datesenabled,
@@ -131,6 +132,32 @@ final class summary_block implements \renderable, \templatable {
             'showwhatif' => $showwhatif,
             'whatifjson' => $whatifjson,
         ];
+    }
+
+    /**
+     * Split the rows into table body segments: each drop group (label row and items) on its own, and each run of
+     * ungrouped rows on its own, so the label's scope="rowgroup" covers only its group.
+     *
+     * @param array $rows Exported rows in order.
+     * @return array List of ['isgroup' => bool, 'rows' => array].
+     */
+    private static function segments(array $rows): array {
+        $segments = [];
+        $current = null;
+        foreach ($rows as $row) {
+            $key = $row['groupid'] ?? null;
+            if ($current === null || $row['islabel'] || $key !== $current['key']) {
+                if ($current !== null) {
+                    $segments[] = ['isgroup' => $current['key'] !== null, 'rows' => $current['rows']];
+                }
+                $current = ['key' => $key, 'rows' => []];
+            }
+            $current['rows'][] = $row;
+        }
+        if ($current !== null) {
+            $segments[] = ['isgroup' => $current['key'] !== null, 'rows' => $current['rows']];
+        }
+        return $segments;
     }
 
     /**
