@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a change or something new for the block.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and why?
+      description: Who would use it (students, teachers) and what problem it solves.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea for how it could work

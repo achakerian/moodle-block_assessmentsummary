@@ -206,7 +206,7 @@ passwords from `dev/.env`.
 
 ## Support
 
-Issues and questions: <ISSUE TRACKER URL TO COME>.
+Issues and questions: https://github.com/achakerian/moodle-block_assessmentsummary/issues. Please report security problems privately through the Security tab rather than as a public issue.
 
 ## Licence
 

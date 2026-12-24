@@ -1,0 +1,50 @@
+name: Bug report
+description: Something in the block shows the wrong thing or does not work.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Please do not post student names, marks, emails or screenshots
+        of a real course with student data.** Describe the gradebook setup instead, or use a test course.
+  - type: input
+    id: moodle
+    attributes:
+      label: Moodle version
+      description: From Site administration > Notifications, for example 4.5.3 or 5.2.
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: Block version
+      description: From Site administration > Plugins > Plugins overview.
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Who sees the problem?
+      options:
+        - Student
+        - Teacher
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: gradebook
+    attributes:
+      label: Gradebook setup
+      description: Aggregation method of the course and categories, drop lowest, extra credit, hidden items.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
