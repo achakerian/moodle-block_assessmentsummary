@@ -21,7 +21,7 @@ $CFG->dataroot  = '/var/www/moodledata';
 $CFG->admin     = 'admin';
 
 // Developer debugging on, as the plugin must run without warnings or notices.
-$CFG->debug        = (E_ALL | E_STRICT);
+$CFG->debug        = E_ALL;
 $CFG->debugdisplay = 1;
 
 $CFG->phpunit_prefix   = 'phpu_';

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Installs and seeds the development Moodle, then initialises PHPUnit. Safe to run again.
-# Run: docker compose -f dev/compose.yaml exec moodle bash /opt/dev/install.sh [--no-tests]
+# Run it through dev/install.sh, which starts the containers first.
 set -euo pipefail
 cd /var/www/html
 export HOME=/tmp COMPOSER_HOME=/tmp/composer
+PUB="${MOODLE_PUBLIC:+public/}"
 as_web() { runuser -u www-data -- "$@"; }
 
 # Wait (up to 60 s) for the database, then tell "no Moodle tables" (exit 10) from any other failure.
@@ -73,5 +74,5 @@ as_web php /opt/dev/seed.php
 if [ "${1:-}" = "--no-tests" ]; then
     echo "Skipped the PHPUnit test environment (--no-tests)."
 else
-    as_web php admin/tool/phpunit/cli/init.php
+    as_web php ${PUB}admin/tool/phpunit/cli/init.php
 fi

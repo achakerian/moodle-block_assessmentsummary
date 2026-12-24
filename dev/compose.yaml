@@ -1,8 +1,8 @@
-name: assessmentsummary
+name: ${MOODLE_SITE:-assessmentsummary}
 
-# Local Moodle for developing block_assessmentsummary. Run from the repository root:
-#   docker compose -f dev/compose.yaml up -d --build
-#   docker compose -f dev/compose.yaml exec moodle bash /opt/dev/install.sh
+# Local Moodle for developing block_assessmentsummary. Run from the repository root (the dev/*.sh
+# scripts choose the public/ layout for Moodle 5.1+ themselves; see dev/env.sh):
+#   ./dev/install.sh [--no-tests]      (builds, starts, installs and seeds)
 services:
   moodledb:
     extends:
@@ -15,7 +15,7 @@ services:
       args:
         PHP_VERSION: ${MOODLE_PHP_VERSION:-8.3}
         MOODLE_BRANCH: ${MOODLE_BRANCH:-MOODLE_405_STABLE}
-    image: assessmentsummary-moodle
+    image: ${MOODLE_SITE:-assessmentsummary}-moodle
     restart: unless-stopped
     depends_on: [moodledb]
     environment:
@@ -26,13 +26,17 @@ services:
       MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD:?set MOODLE_DB_PASSWORD in dev/.env}
       MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD:?set MOODLE_ADMIN_PASSWORD in dev/.env}
       MOODLE_TEST_PASSWORD: ${MOODLE_TEST_PASSWORD:?set MOODLE_TEST_PASSWORD in dev/.env}
+      # Moodle 5.1+ serves from public/ (MOODLE_PUBLIC=public, set by the dev/*.sh scripts).
+      APACHE_DOCUMENT_ROOT: /var/www/html${MOODLE_PUBLIC:+/public}
+      MOODLE_PUBLIC: ${MOODLE_PUBLIC:-}
       MOODLE_WWWROOT: http://localhost:${MOODLE_PORT:-8082}
     volumes:
       - moodledata:/var/www/moodledata
       - phpunitdata:/var/www/phpunitdata
       - behatdata:/var/www/behatdata
       # The plugin: this repository's root.
-      - ..:/var/www/html/blocks/assessmentsummary
+      - ..:/var/www/html${MOODLE_PUBLIC:+/public}/blocks/assessmentsummary
+      - ./moodle/apache-deny.conf:/etc/apache2/conf-enabled/apache-deny.conf:ro
       - ./moodle/config.php:/var/www/html/config.php:ro
       - ./moodle:/opt/dev:ro
     ports:
@@ -43,7 +47,7 @@ services:
 
   # Browser for Behat scenarios that need JavaScript (arm64-capable image).
   selenium:
-    image: selenium/standalone-chromium:latest
+    image: selenium/standalone-chromium:156.0.8078.149-20261212
     restart: unless-stopped
     shm_size: 2gb
     environment:

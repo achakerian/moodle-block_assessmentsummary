@@ -28,5 +28,5 @@ $plugin->component = 'block_assessmentsummary';
 $plugin->version = 2026122500;
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 503];
-$plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.1.0';
+$plugin->maturity = MATURITY_BETA;
+$plugin->release = '1.0.0-beta';

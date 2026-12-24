@@ -220,6 +220,7 @@ final class summary_block implements \renderable, \templatable {
             'weight' => $hasweight ? self::format_number($row->weight) : '',
             'due' => $due,
             'hasbox' => !$row->isscale,
+            // The template prints boxlabel with triple braces: it must stay built from format_string output.
             'boxlabel' => get_string('whatiflabel', 'block_assessmentsummary', $name),
         ];
     }

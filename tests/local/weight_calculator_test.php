@@ -124,7 +124,7 @@ final class weight_calculator_test extends \advanced_testcase {
      * @param int $itemid Item id.
      * @return weight_result
      */
-    private function result(weight_calculator $calc, int $itemid): weight_result {
+    private function weight_of(weight_calculator $calc, int $itemid): weight_result {
         return $calc->for_item(\grade_item::fetch(['id' => $itemid]));
     }
 
@@ -137,11 +137,11 @@ final class weight_calculator_test extends \advanced_testcase {
         $b = $this->item($course->id, 40);
         $c = $this->item($course->id, 50);
         $calc = $this->calculator();
-        $this->assertEqualsWithDelta(10.0, $this->result($calc, $a)->percent, 0.001);
-        $this->assertEqualsWithDelta(40.0, $this->result($calc, $b)->percent, 0.001);
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $c)->percent, 0.001);
-        $this->assertFalse($this->result($calc, $a)->extracredit);
-        $this->assertNull($this->result($calc, $a)->dropgroupid);
+        $this->assertEqualsWithDelta(10.0, $this->weight_of($calc, $a)->percent, 0.001);
+        $this->assertEqualsWithDelta(40.0, $this->weight_of($calc, $b)->percent, 0.001);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $c)->percent, 0.001);
+        $this->assertFalse($this->weight_of($calc, $a)->extracredit);
+        $this->assertNull($this->weight_of($calc, $a)->dropgroupid);
     }
 
     /**
@@ -153,9 +153,9 @@ final class weight_calculator_test extends \advanced_testcase {
         $b = $this->item($course->id, 100, 4);
         $c = $this->item($course->id, 100, 5);
         $calc = $this->calculator();
-        $this->assertEqualsWithDelta(10.0, $this->result($calc, $a)->percent, 0.001);
-        $this->assertEqualsWithDelta(40.0, $this->result($calc, $b)->percent, 0.001);
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $c)->percent, 0.001);
+        $this->assertEqualsWithDelta(10.0, $this->weight_of($calc, $a)->percent, 0.001);
+        $this->assertEqualsWithDelta(40.0, $this->weight_of($calc, $b)->percent, 0.001);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $c)->percent, 0.001);
     }
 
     /**
@@ -168,9 +168,9 @@ final class weight_calculator_test extends \advanced_testcase {
         $a1 = $this->item($a->id, 20);
         $a2 = $this->item($a->id, 60);
         $calc = $this->calculator();
-        $this->assertEqualsWithDelta(7.5, $this->result($calc, $a1)->percent, 0.001);
-        $this->assertEqualsWithDelta(22.5, $this->result($calc, $a2)->percent, 0.001);
-        $this->assertEqualsWithDelta(70.0, $this->result($calc, $x)->percent, 0.001);
+        $this->assertEqualsWithDelta(7.5, $this->weight_of($calc, $a1)->percent, 0.001);
+        $this->assertEqualsWithDelta(22.5, $this->weight_of($calc, $a2)->percent, 0.001);
+        $this->assertEqualsWithDelta(70.0, $this->weight_of($calc, $x)->percent, 0.001);
     }
 
     /**
@@ -183,10 +183,10 @@ final class weight_calculator_test extends \advanced_testcase {
         $a2 = $this->item($a->id, 30);
         $x = $this->item($course->id, 100);
         $calc = $this->calculator();
-        $this->assertNull($this->result($calc, $a1)->percent);
-        $this->assertNull($this->result($calc, $a2)->percent);
+        $this->assertNull($this->weight_of($calc, $a1)->percent);
+        $this->assertNull($this->weight_of($calc, $a2)->percent);
         // A's total keeps its default maximum of 100, so X is half the course.
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $x)->percent, 0.001);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $x)->percent, 0.001);
     }
 
     /**
@@ -198,8 +198,8 @@ final class weight_calculator_test extends \advanced_testcase {
         $a1 = $this->item($a->id, 10);
         $x = $this->item($course->id, 100);
         $calc = $this->calculator();
-        $this->assertNull($this->result($calc, $a1)->percent);
-        $this->assertNull($this->result($calc, $x)->percent);
+        $this->assertNull($this->weight_of($calc, $a1)->percent);
+        $this->assertNull($this->weight_of($calc, $x)->percent);
     }
 
     /**
@@ -211,11 +211,11 @@ final class weight_calculator_test extends \advanced_testcase {
         $b = $this->item($course->id, 50);
         $ec = $this->item($course->id, 10, 1);
         $calc = $this->calculator();
-        $this->assertTrue($this->result($calc, $ec)->extracredit);
-        $this->assertEqualsWithDelta(10.0, $this->result($calc, $ec)->percent, 0.001);
-        $this->assertFalse($this->result($calc, $a)->extracredit);
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $a)->percent, 0.001);
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $b)->percent, 0.001);
+        $this->assertTrue($this->weight_of($calc, $ec)->extracredit);
+        $this->assertEqualsWithDelta(10.0, $this->weight_of($calc, $ec)->percent, 0.001);
+        $this->assertFalse($this->weight_of($calc, $a)->extracredit);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $a)->percent, 0.001);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $b)->percent, 0.001);
     }
 
     /**
@@ -231,8 +231,8 @@ final class weight_calculator_test extends \advanced_testcase {
         $total->update();
         $item = $this->item($bonus->id, 10);
         $calc = $this->calculator();
-        $this->assertTrue($this->result($calc, $item)->extracredit);
-        $this->assertEqualsWithDelta(10.0, $this->result($calc, $item)->percent, 0.001);
+        $this->assertTrue($this->weight_of($calc, $item)->extracredit);
+        $this->assertEqualsWithDelta(10.0, $this->weight_of($calc, $item)->percent, 0.001);
     }
 
     /**
@@ -247,8 +247,8 @@ final class weight_calculator_test extends \advanced_testcase {
         $total->calculation = '=##gi' . $x . '##*0.7+##gi' . $a1 . '##*0.3';
         $total->update();
         $calc = $this->calculator();
-        $this->assertNull($this->result($calc, $a1)->percent);
-        $this->assertNull($this->result($calc, $x)->percent);
+        $this->assertNull($this->weight_of($calc, $a1)->percent);
+        $this->assertNull($this->weight_of($calc, $x)->percent);
     }
 
     /**
@@ -264,9 +264,9 @@ final class weight_calculator_test extends \advanced_testcase {
         $total->calculation = '=##gi' . $a1 . '##';
         $total->update();
         $calc = $this->calculator();
-        $this->assertNull($this->result($calc, $a1)->percent);
-        $this->assertNull($this->result($calc, $a2)->percent);
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $x)->percent, 0.001);
+        $this->assertNull($this->weight_of($calc, $a1)->percent);
+        $this->assertNull($this->weight_of($calc, $a2)->percent);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $x)->percent, 0.001);
     }
 
     /**
@@ -286,7 +286,7 @@ final class weight_calculator_test extends \advanced_testcase {
         $this->assertTrue($calc->for_item($d->load_grade_item())->extracredit);
         $this->assertNull($calc->drop_group($d->id));
         foreach ($items as $itemid) {
-            $this->assertNull($this->result($calc, $itemid)->percent);
+            $this->assertNull($this->weight_of($calc, $itemid)->percent);
         }
     }
 
@@ -298,8 +298,8 @@ final class weight_calculator_test extends \advanced_testcase {
         $a = $this->item($course->id, 100, 0);
         $b = $this->item($course->id, 100, 1);
         $calc = $this->calculator();
-        $this->assertSame(0.0, $this->result($calc, $a)->percent);
-        $this->assertEqualsWithDelta(100.0, $this->result($calc, $b)->percent, 0.001);
+        $this->assertSame(0.0, $this->weight_of($calc, $a)->percent);
+        $this->assertEqualsWithDelta(100.0, $this->weight_of($calc, $b)->percent, 0.001);
     }
 
     /**
@@ -314,7 +314,7 @@ final class weight_calculator_test extends \advanced_testcase {
         $this->item($course->id, 100, 7);
         $calc = $this->calculator();
         foreach ($items as $itemid) {
-            $result = $this->result($calc, $itemid);
+            $result = $this->weight_of($calc, $itemid);
             $this->assertSame((int) $d->id, $result->dropgroupid);
             $this->assertEqualsWithDelta(10.0, $result->percent, 0.001);
         }
@@ -341,9 +341,9 @@ final class weight_calculator_test extends \advanced_testcase {
         $calc = $this->calculator();
         $this->assertEqualsWithDelta(20.0, (float) $d->load_grade_item()->grademax, 0.001);
         $this->assertEqualsWithDelta(20.0, $calc->drop_group($d->id)->percent, 0.001);
-        $this->assertEqualsWithDelta(80.0, $this->result($calc, $x)->percent, 0.001);
+        $this->assertEqualsWithDelta(80.0, $this->weight_of($calc, $x)->percent, 0.001);
         // Each item is a third of D (Moodle stores 0.33333).
-        $this->assertEqualsWithDelta(20.0 / 3, $this->result($calc, $items[0])->percent, 0.001);
+        $this->assertEqualsWithDelta(20.0 / 3, $this->weight_of($calc, $items[0])->percent, 0.001);
     }
 
     /**
@@ -357,11 +357,11 @@ final class weight_calculator_test extends \advanced_testcase {
         $d3 = $this->item($d->id, 20);
         $x = $this->item($course->id, 60);
         $calc = $this->calculator();
-        $this->assertNull($this->result($calc, $d1)->dropgroupid);
-        $this->assertEqualsWithDelta(10.0, $this->result($calc, $d1)->percent, 0.001);
-        $this->assertEqualsWithDelta(10.0, $this->result($calc, $d2)->percent, 0.001);
-        $this->assertEqualsWithDelta(20.0, $this->result($calc, $d3)->percent, 0.001);
-        $this->assertEqualsWithDelta(60.0, $this->result($calc, $x)->percent, 0.001);
+        $this->assertNull($this->weight_of($calc, $d1)->dropgroupid);
+        $this->assertEqualsWithDelta(10.0, $this->weight_of($calc, $d1)->percent, 0.001);
+        $this->assertEqualsWithDelta(10.0, $this->weight_of($calc, $d2)->percent, 0.001);
+        $this->assertEqualsWithDelta(20.0, $this->weight_of($calc, $d3)->percent, 0.001);
+        $this->assertEqualsWithDelta(60.0, $this->weight_of($calc, $x)->percent, 0.001);
         $this->assertNull($calc->drop_group($d->id));
     }
 
@@ -375,10 +375,10 @@ final class weight_calculator_test extends \advanced_testcase {
         $x = $this->item($course->id, 100, 1);
         $calc = $this->calculator();
         foreach ($items as $itemid) {
-            $this->assertNull($this->result($calc, $itemid)->percent);
+            $this->assertNull($this->weight_of($calc, $itemid)->percent);
         }
         $this->assertNull($calc->drop_group($d->id));
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $x)->percent, 0.001);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $x)->percent, 0.001);
     }
 
     /**
@@ -392,8 +392,8 @@ final class weight_calculator_test extends \advanced_testcase {
         $this->item($course->id, 100, 3);
         $calc = $this->calculator();
         foreach ($items as $itemid) {
-            $this->assertSame((int) $d->id, $this->result($calc, $itemid)->dropgroupid);
-            $this->assertEqualsWithDelta(6.25, $this->result($calc, $itemid)->percent, 0.001);
+            $this->assertSame((int) $d->id, $this->weight_of($calc, $itemid)->dropgroupid);
+            $this->assertEqualsWithDelta(6.25, $this->weight_of($calc, $itemid)->percent, 0.001);
         }
         $group = $calc->drop_group($d->id);
         $this->assertEqualsWithDelta(25.0, $group->percent, 0.001);
@@ -413,11 +413,11 @@ final class weight_calculator_test extends \advanced_testcase {
         $x = $this->item($course->id, 80);
         $calc = $this->calculator();
         foreach ($items as $itemid) {
-            $this->assertNull($this->result($calc, $itemid)->percent);
-            $this->assertNull($this->result($calc, $itemid)->dropgroupid);
+            $this->assertNull($this->weight_of($calc, $itemid)->percent);
+            $this->assertNull($this->weight_of($calc, $itemid)->dropgroupid);
         }
         $this->assertNull($calc->drop_group($k->id));
-        $this->assertEqualsWithDelta(80.0, $this->result($calc, $x)->percent, 0.001);
+        $this->assertEqualsWithDelta(80.0, $this->weight_of($calc, $x)->percent, 0.001);
     }
 
     /**
@@ -435,8 +435,8 @@ final class weight_calculator_test extends \advanced_testcase {
         set_config('grade_keephigh_flag', 1);
         $calc = $this->calculator();
         $this->assertSame(2, (int) \grade_category::fetch(['id' => $k->id])->keephigh);
-        $this->assertNull($this->result($calc, $item)->percent);
-        $this->assertNotNull($this->result($calc, $x)->percent);
+        $this->assertNull($this->weight_of($calc, $item)->percent);
+        $this->assertNotNull($this->weight_of($calc, $x)->percent);
     }
 
     /**
@@ -448,8 +448,8 @@ final class weight_calculator_test extends \advanced_testcase {
         $b = $this->item($course->id, 100, 1);
         $this->item($course->id, 100, 5, ['gradetype' => GRADE_TYPE_TEXT]);
         $calc = $this->calculator();
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $a)->percent, 0.001);
-        $this->assertEqualsWithDelta(50.0, $this->result($calc, $b)->percent, 0.001);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $a)->percent, 0.001);
+        $this->assertEqualsWithDelta(50.0, $this->weight_of($calc, $b)->percent, 0.001);
     }
 
     /**
@@ -467,13 +467,13 @@ final class weight_calculator_test extends \advanced_testcase {
         $this->assertEqualsWithDelta(0.25, $stale->aggregationcoef2, 0.0001);
 
         $calc = new weight_calculator($this->courseid);
-        $this->assertNull($this->result($calc, $a)->percent);
-        $this->assertNull($this->result($calc, $c)->percent);
+        $this->assertNull($this->weight_of($calc, $a)->percent);
+        $this->assertNull($this->weight_of($calc, $c)->percent);
 
         $calc = $this->calculator();
-        $this->assertEqualsWithDelta(10.0, $this->result($calc, $a)->percent, 0.001);
-        $this->assertEqualsWithDelta(30.0, $this->result($calc, $b)->percent, 0.001);
-        $this->assertEqualsWithDelta(60.0, $this->result($calc, $c)->percent, 0.001);
+        $this->assertEqualsWithDelta(10.0, $this->weight_of($calc, $a)->percent, 0.001);
+        $this->assertEqualsWithDelta(30.0, $this->weight_of($calc, $b)->percent, 0.001);
+        $this->assertEqualsWithDelta(60.0, $this->weight_of($calc, $c)->percent, 0.001);
     }
 
     /**
@@ -485,7 +485,7 @@ final class weight_calculator_test extends \advanced_testcase {
         $a = $this->item($course->id, 100, 1);
         $b = $this->item($course->id, 100, 3);
         $calc = new weight_calculator($this->courseid);
-        $this->assertEqualsWithDelta(25.0, $this->result($calc, $a)->percent, 0.001);
-        $this->assertEqualsWithDelta(75.0, $this->result($calc, $b)->percent, 0.001);
+        $this->assertEqualsWithDelta(25.0, $this->weight_of($calc, $a)->percent, 0.001);
+        $this->assertEqualsWithDelta(75.0, $this->weight_of($calc, $b)->percent, 0.001);
     }
 }
