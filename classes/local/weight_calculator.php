@@ -297,6 +297,12 @@ class weight_calculator {
         if (!empty($this->forceddiffers[(int) $category->id])) {
             return false;
         }
+        $total = $this->categoryitems[(int) $category->id] ?? null;
+        if ($total === null || !empty($total->calculation)) {
+            // A calculated total uses its formula, not the aggregation (grade_item::regrade_final_grades()).
+            // Read the field: is_calculated() may write to the gradebook.
+            return false;
+        }
         $aggregation = (int) $category->aggregation;
         if ($aggregation !== GRADE_AGGREGATE_SUM && $aggregation !== GRADE_AGGREGATE_WEIGHTED_MEAN) {
             return false;
@@ -329,9 +335,8 @@ class weight_calculator {
             return false;
         }
         $total = $this->categoryitems[(int) $category->id] ?? null;
-        $parent = $this->categories[(int) $category->parent] ?? null;
-        if ($total !== null && $parent !== null && $this->is_extra_credit($parent, $total)) {
-            // The group would have to be shown as extra credit.
+        if ($total === null || $this->for_item($total)->extracredit) {
+            // The category is extra credit, itself or through an ancestor: the group would have to be shown as such.
             return false;
         }
         if ((int) $category->aggregation === GRADE_AGGREGATE_SUM) {

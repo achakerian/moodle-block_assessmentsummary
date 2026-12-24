@@ -236,6 +236,61 @@ final class weight_calculator_test extends \advanced_testcase {
     }
 
     /**
+     * A calculated course total ignores the aggregation, so every weight is blank.
+     */
+    public function test_calculated_course_total_blank(): void {
+        $course = $this->course_category(GRADE_AGGREGATE_SUM);
+        $a = $this->category($course->id, GRADE_AGGREGATE_SUM);
+        $a1 = $this->item($a->id, 10);
+        $x = $this->item($course->id, 40);
+        $total = $course->load_grade_item();
+        $total->calculation = '=##gi' . $x . '##*0.7+##gi' . $a1 . '##*0.3';
+        $total->update();
+        $calc = $this->calculator();
+        $this->assertNull($this->result($calc, $a1)->percent);
+        $this->assertNull($this->result($calc, $x)->percent);
+    }
+
+    /**
+     * A calculated category total blanks only that category's items.
+     */
+    public function test_calculated_category_total_blank(): void {
+        $course = $this->course_category(GRADE_AGGREGATE_WEIGHTED_MEAN);
+        $a = $this->category($course->id, GRADE_AGGREGATE_WEIGHTED_MEAN, [], 1);
+        $a1 = $this->item($a->id, 100, 1);
+        $a2 = $this->item($a->id, 100, 3);
+        $x = $this->item($course->id, 100, 1);
+        $total = $a->load_grade_item();
+        $total->calculation = '=##gi' . $a1 . '##';
+        $total->update();
+        $calc = $this->calculator();
+        $this->assertNull($this->result($calc, $a1)->percent);
+        $this->assertNull($this->result($calc, $a2)->percent);
+        $this->assertEqualsWithDelta(50.0, $this->result($calc, $x)->percent, 0.001);
+    }
+
+    /**
+     * A drop-lowest category inside an extra credit category is unsupported.
+     */
+    public function test_drop_lowest_inside_extra_credit_unsupported(): void {
+        $course = $this->course_category(GRADE_AGGREGATE_SUM);
+        $this->item($course->id, 50);
+        $this->item($course->id, 50);
+        $bonus = $this->category($course->id, GRADE_AGGREGATE_SUM);
+        $bonustotal = $bonus->load_grade_item();
+        $bonustotal->aggregationcoef = 1;
+        $bonustotal->update();
+        $d = $this->category($bonus->id, GRADE_AGGREGATE_SUM, ['droplow' => 1]);
+        $items = [$this->item($d->id, 10), $this->item($d->id, 10), $this->item($d->id, 10)];
+        $calc = $this->calculator();
+        $this->assertTrue($calc->for_item($d->load_grade_item())->extracredit);
+        $this->assertNull($calc->drop_group($d->id));
+        foreach ($items as $itemid) {
+            $this->assertNull($this->result($calc, $itemid)->percent);
+        }
+    }
+
+    /**
      * A zero coefficient is a zero weight.
      */
     public function test_zero_weight(): void {
