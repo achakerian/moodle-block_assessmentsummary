@@ -374,6 +374,17 @@ final class row_builder_test extends \advanced_testcase {
     }
 
     /**
+     * All rows of an export, in order, from its table body segments.
+     *
+     * @param array $export Template data.
+     * @return array
+     */
+    private function flat_rows(array $export): array {
+        $this->assertArrayNotHasKey('rows', $export);
+        return array_merge(...array_column($export['segments'], 'rows'));
+    }
+
+    /**
      * Export a summary as the block would.
      *
      * @param summary $summary Summary.
@@ -657,12 +668,90 @@ final class row_builder_test extends \advanced_testcase {
         $this->assertSame(3, $payload['groups'][$catid]['itemcount']);
 
         // A label row precedes the group's items, with no box.
-        $labels = array_values(array_filter($export['rows'], fn($r) => $r['islabel']));
+        $labels = array_values(array_filter($this->flat_rows($export), fn($r) => $r['islabel']));
         $this->assertCount(1, $labels);
         $this->assertSame('Weekly tests', $labels[0]['name']);
         $this->assertSame('30', $labels[0]['weight']);
         $this->assertSame('Lowest 1 dropped', $labels[0]['droplowest']);
         $this->assertFalse($labels[0]['hasbox']);
+    }
+
+    /**
+     * A teacher is told why students may not get the What-If when a drop group holds an item hidden from them.
+     */
+    public function test_teacher_told_when_drop_group_has_hidden_item(): void {
+        [, , $items] = $this->drop_category();
+        $line = get_string('whatifhiddenindrop', 'block_assessmentsummary');
+
+        // Nothing hidden: no line.
+        $export = $this->export_for($this->teacher, true);
+        $this->assertNull($export['whatifreason']);
+
+        $items['g1']->set_hidden(1);
+        $export = $this->export_for($this->teacher, true);
+        $this->assertTrue($export['showwhatif']);
+        $this->assertNotSame('', $export['whatifjson']);
+        $this->assertSame($line, $export['whatifreason']);
+
+        // The student never sees the line, and gets no calculator.
+        $export = $this->export_for($this->student);
+        $this->assertNull($export['whatifreason']);
+        $this->assertFalse($export['showwhatif']);
+
+        // Not when the What-If is switched off.
+        $export = $this->export($this->summary_for($this->teacher), true, ['showwhatif' => 0]);
+        $this->assertNull($export['whatifreason']);
+
+        // A hidden item outside any drop group does not trigger it.
+        $items['g1']->set_hidden(0);
+        $this->examitem->set_hidden(1);
+        $this->assertNull($this->export_for($this->teacher, true)['whatifreason']);
+    }
+
+    /**
+     * The payload is always a string, and the template puts it in data-whatif for the script.
+     */
+    public function test_rendered_whatif_markup(): void {
+        global $PAGE;
+        $this->scope_weights();
+        $output = $PAGE->get_renderer('core');
+        $html = $output->render_from_template('block_assessmentsummary/summary', $this->export_for($this->student));
+        $doc = new \DOMDocument();
+        $doc->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($doc);
+        $root = $xpath->query('//*[@data-whatif]');
+        $this->assertSame(1, $root->length);
+        $payload = json_decode($root->item(0)->getAttribute('data-whatif'), true);
+        $this->assertCount(3, $payload['rows']);
+        // One labelled box per row, a status region and the note.
+        $boxes = $xpath->query('//input[@type="text"][@inputmode="decimal"]');
+        $this->assertSame(3, $boxes->length);
+        $this->assertSame(1, $xpath->query('//*[@role="status"][@aria-live="polite"]')->length);
+        $this->assertStringContainsString(get_string('whatifnote', 'block_assessmentsummary'), $html);
+        $this->assertStringContainsString(
+            get_string('whatiflabel', 'block_assessmentsummary', 'Quiz 1'),
+            $html
+        );
+
+        // Scale items and drop group label rows get no box.
+        $scale = $this->getDataGenerator()->create_scale();
+        $this->manual_item('Participation', ['gradetype' => GRADE_TYPE_SCALE, 'scaleid' => $scale->id]);
+        [, , $items] = $this->drop_category();
+        $html = $output->render_from_template('block_assessmentsummary/summary', $this->export_for($this->student));
+        $doc->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new \DOMXPath($doc);
+        $this->assertStringNotContainsString('Participation, as a percentage', $html);
+        $this->assertSame(6, $xpath->query('//input[@type="text"]')->length);
+        $this->assertSame(0, $xpath->query('//th[@scope="rowgroup"]//input')->length);
+
+        // No calculator, no markup.
+        $html = $output->render_from_template(
+            'block_assessmentsummary/summary',
+            $this->export($this->summary_for($this->student), false, ['showwhatif' => 0])
+        );
+        $this->assertStringNotContainsString('data-whatif', $html);
+        $this->assertStringNotContainsString('<input', $html);
+        $this->assertStringNotContainsString(get_string('whatifnote', 'block_assessmentsummary'), $html);
     }
 
     /**
@@ -737,7 +826,7 @@ final class row_builder_test extends \advanced_testcase {
         $this->examitem->set_hidden(1);
         $export = $this->export_for($this->teacher, true);
         $this->assertTrue($export['datesenabled']);
-        $byname = array_column($export['rows'], null, 'name');
+        $byname = array_column($this->flat_rows($export), null, 'name');
         $this->assertFalse($byname['Participation']['hasbox']);
         $this->assertTrue($byname['Quiz 1']['hasbox']);
         $this->assertTrue($byname['Final exam']['hiddenfromstudents']);
@@ -764,7 +853,7 @@ final class row_builder_test extends \advanced_testcase {
         filter_set_applies_to_strings('multilang', true);
         set_config('filterall', 1);
         $export = $this->export_for($this->student);
-        $names = array_column($export['rows'], 'name');
+        $names = array_column($this->flat_rows($export), 'name');
         foreach ($names as $name) {
             $this->assertStringNotContainsString('<script', $name);
         }

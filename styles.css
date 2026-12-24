@@ -60,3 +60,7 @@
         padding-left: 0.3rem;
     }
 }
+
+.block_assessmentsummary .block_assessmentsummary-box {
+    width: 5rem;
+}

@@ -113,11 +113,19 @@ final class summary_block implements \renderable, \templatable {
 
         $whatifjson = '';
         if ($showwhatif) {
-            $whatifjson = json_encode(['rows' => $payloadrows, 'groups' => (object) $payloadgroups]);
+            $whatifjson = json_encode(
+                ['rows' => $payloadrows, 'groups' => (object) $payloadgroups],
+                JSON_THROW_ON_ERROR
+            );
         }
         $whatifreason = null;
-        if ($this->canmanage && $whatifsetting && $this->summary->whatifreason !== null) {
-            $whatifreason = get_string($this->summary->whatifreason, 'block_assessmentsummary');
+        if ($this->canmanage && $whatifsetting) {
+            if ($this->summary->whatifreason !== null) {
+                $whatifreason = get_string($this->summary->whatifreason, 'block_assessmentsummary');
+            } else if ($this->hidden_in_drop_group()) {
+                // The teacher's calculator shows, but students may not get one.
+                $whatifreason = get_string('whatifhiddenindrop', 'block_assessmentsummary');
+            }
         }
 
         return [
@@ -125,13 +133,26 @@ final class summary_block implements \renderable, \templatable {
             'segments' => self::segments($rows),
             'showweights' => $showweights,
             'datesenabled' => $datesenabled,
-            'colcount' => 1 + (int) $showweights + (int) $datesenabled,
-            'rows' => $rows,
+            'colcount' => 1 + (int) $showweights + (int) $datesenabled + (int) $showwhatif,
+            'showwhatif' => $showwhatif,
             'warning' => $this->warning($showweights),
             'whatifreason' => $whatifreason,
-            'showwhatif' => $showwhatif,
             'whatifjson' => $whatifjson,
         ];
+    }
+
+    /**
+     * Whether a drop group shown here holds an item that is hidden from students.
+     *
+     * @return bool
+     */
+    private function hidden_in_drop_group(): bool {
+        foreach ($this->summary->rows as $row) {
+            if ($row->dropgroupid !== null && $row->hiddenfromstudents) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -170,6 +191,7 @@ final class summary_block implements \renderable, \templatable {
     private function export_row(row $row, bool $datesenabled): array {
         // Items in a drop group show no weight of their own: the group's label row carries it.
         $hasweight = $row->dropgroupid === null && !$row->extracredit && $row->weight !== null;
+        $name = $this->format_name($row->name);
         $due = '';
         if ($datesenabled) {
             $due = $row->duedate === null
@@ -179,7 +201,7 @@ final class summary_block implements \renderable, \templatable {
         return [
             'islabel' => false,
             'id' => $row->itemid,
-            'name' => $this->format_name($row->name),
+            'name' => $name,
             'url' => $row->url ? $row->url->out(false) : null,
             'hiddenfromstudents' => $row->hiddenfromstudents,
             'groupid' => $row->dropgroupid,
@@ -189,6 +211,7 @@ final class summary_block implements \renderable, \templatable {
             'weight' => $hasweight ? self::format_number($row->weight) : '',
             'due' => $due,
             'hasbox' => !$row->isscale,
+            'boxlabel' => get_string('whatiflabel', 'block_assessmentsummary', $name),
         ];
     }
 

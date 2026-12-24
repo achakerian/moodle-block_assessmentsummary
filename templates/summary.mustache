@@ -23,19 +23,22 @@
     * none
 
     Data attributes required for JS:
-    * none
+    * data-whatif on the root element - the What-If payload
+    * data-region="whatif-total", "whatif-remaining" - where the totals go
+    * data-region="whatif-box" and "whatif-error" - each row's mark box and its error text; the box has
+      data-itemid and data-errorid
 
     Context variables required for this template:
     * title - block title, already formatted (HTML-safe)
     * showweights - whether the Weight column is shown
     * datesenabled - whether the Due column is shown
-    * colcount - number of columns
-    * rows - assessment rows and drop group label rows, in order
-    * segments - the same rows split into table bodies: each drop group (label row first) alone, ungrouped runs alone
+    * colcount - number of columns, including the What-If one when shown
+    * segments - the rows (assessments and drop group label rows) split into table bodies: each drop group
+      (label row first) alone, ungrouped runs alone. A row with hasbox gets a mark box; boxlabel is its label.
     * warning - teacher warning text, or null
     * whatifreason - for teachers, why the What-If is not shown, or null
     * showwhatif - whether the What-If is shown
-    * whatifjson - What-If payload, empty when not shown
+    * whatifjson - What-If payload (JSON), empty when not shown
 
     @copyright  2026 Aaron Chakerian
     @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -49,37 +52,24 @@
         "warning": null,
         "whatifreason": null,
         "showwhatif": true,
-        "whatifjson": "",
+        "whatifjson": "{\"rows\":[],\"groups\":{}}",
         "segments": [
             {"isgroup": false, "rows": [
                 {"islabel": false, "id": 1, "name": "Quiz 1", "url": null, "hiddenfromstudents": false,
                  "ingroup": false, "extracredit": false, "hasweight": true, "weight": "10", "due": "No date set",
-                 "hasbox": true}
+                 "hasbox": true, "boxlabel": "Mark for Quiz 1, as a percentage"}
             ]},
             {"isgroup": true, "rows": [
                 {"islabel": true, "groupid": 7, "name": "Weekly tests", "hasweight": true, "weight": "30",
                  "droplowest": "Lowest 1 dropped", "hasbox": false},
                 {"islabel": false, "id": 2, "name": "Test 1", "url": null, "hiddenfromstudents": false,
                  "ingroup": true, "groupid": 7, "extracredit": false, "hasweight": false, "weight": "",
-                 "due": "No date set", "hasbox": true}
+                 "due": "No date set", "hasbox": true, "boxlabel": "Mark for Test 1, as a percentage"}
             ]}
-        ],
-        "rows": [
-            {"islabel": false, "id": 1, "name": "Quiz 1", "url": "https://example.com/mod/assign/view.php?id=1",
-             "hiddenfromstudents": false, "ingroup": false, "extracredit": false, "hasweight": true,
-             "weight": "10", "due": "Friday, 20 March 2026, 5:00 PM", "hasbox": true},
-            {"islabel": true, "groupid": 7, "name": "Weekly tests", "hasweight": true, "weight": "30",
-             "droplowest": "Lowest 1 dropped", "hasbox": false},
-            {"islabel": false, "id": 2, "name": "Test 1", "url": null, "hiddenfromstudents": true, "ingroup": true,
-             "groupid": 7, "extracredit": false, "hasweight": false, "weight": "", "due": "No date set",
-             "hasbox": true},
-            {"islabel": false, "id": 3, "name": "Final exam", "url": null, "hiddenfromstudents": false,
-             "ingroup": false, "extracredit": false, "hasweight": true, "weight": "50", "due": "No date set",
-             "hasbox": true}
         ]
     }
 }}
-<div class="block_assessmentsummary-summary">
+<div class="block_assessmentsummary-summary"{{#showwhatif}} id="block_assessmentsummary-{{uniqid}}" data-whatif="{{whatifjson}}"{{/showwhatif}}>
     {{#warning}}
     <div class="alert alert-warning">{{warning}}</div>
     {{/warning}}
@@ -94,6 +84,9 @@
                 {{#datesenabled}}
                 <th scope="col">{{#str}} coldue, block_assessmentsummary {{/str}}</th>
                 {{/datesenabled}}
+                {{#showwhatif}}
+                <th scope="col">{{#str}} colwhatif, block_assessmentsummary {{/str}}</th>
+                {{/showwhatif}}
             </tr>
         </thead>
         {{#segments}}
@@ -124,13 +117,44 @@
                 {{#datesenabled}}
                 <td data-label="{{#str}} coldue, block_assessmentsummary {{/str}}">{{due}}</td>
                 {{/datesenabled}}
+                {{#showwhatif}}
+                {{#hasbox}}
+                <td data-label="{{#str}} colwhatif, block_assessmentsummary {{/str}}">
+                    <label class="sr-only visually-hidden" for="block_assessmentsummary-{{uniqid}}-box-{{id}}">{{boxlabel}}</label>
+                    <input type="text" inputmode="decimal" autocomplete="off" class="form-control form-control-sm block_assessmentsummary-box"
+                        id="block_assessmentsummary-{{uniqid}}-box-{{id}}" data-region="whatif-box" data-itemid="{{id}}"
+                        data-errorid="block_assessmentsummary-{{uniqid}}-error-{{id}}" aria-invalid="false">
+                    <span class="block_assessmentsummary-error text-danger small" hidden data-region="whatif-error"
+                        id="block_assessmentsummary-{{uniqid}}-error-{{id}}">{{#str}} whatifinvalid, block_assessmentsummary {{/str}}</span>
+                </td>
+                {{/hasbox}}
+                {{^hasbox}}
+                <td></td>
+                {{/hasbox}}
+                {{/showwhatif}}
             </tr>
             {{/islabel}}
             {{/rows}}
         </tbody>
         {{/segments}}
     </table>
+    {{#showwhatif}}
+    <div class="block_assessmentsummary-whatif">
+        <div role="status" aria-live="polite" data-region="whatif-status">
+            <p class="block_assessmentsummary-total mb-1" data-region="whatif-total">{{#str}} whatifprompt, block_assessmentsummary {{/str}}</p>
+            <p class="block_assessmentsummary-remaining mb-1" data-region="whatif-remaining"></p>
+        </div>
+        <p class="block_assessmentsummary-note small text-muted mb-1">{{#str}} whatifnote, block_assessmentsummary {{/str}}</p>
+    </div>
+    {{/showwhatif}}
     {{#whatifreason}}
     <p class="block_assessmentsummary-whatifreason small">{{whatifreason}}</p>
     {{/whatifreason}}
 </div>
+{{#showwhatif}}
+{{#js}}
+require(['block_assessmentsummary/whatif'], function(whatif) {
+    whatif.init('block_assessmentsummary-{{uniqid}}');
+});
+{{/js}}
+{{/showwhatif}}
