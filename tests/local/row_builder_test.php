@@ -709,6 +709,50 @@ final class row_builder_test extends \advanced_testcase {
     }
 
     /**
+     * No teacher line when students have no row in the drop group at all, so they keep the calculator.
+     */
+    public function test_no_teacher_line_when_whole_drop_group_hidden(): void {
+        [$catid, , $items] = $this->drop_category();
+        // Every item hidden.
+        foreach ($items as $item) {
+            $item->set_hidden(1);
+        }
+        $this->assertNull($this->export_for($this->teacher, true)['whatifreason']);
+        $export = $this->export_for($this->student);
+        $this->assertTrue($export['showwhatif']);
+
+        // The category itself hidden (cascades to its items).
+        foreach ($items as $item) {
+            $item->set_hidden(0);
+        }
+        $category = \grade_category::fetch(['id' => $catid]);
+        $category->load_grade_item()->set_hidden(1, true);
+        $this->assertNull($this->export_for($this->teacher, true)['whatifreason']);
+        $this->assertTrue($this->export_for($this->student)['showwhatif']);
+    }
+
+    /**
+     * An item name with "&" gives a box label that is escaped once.
+     */
+    public function test_box_label_escaped_once(): void {
+        global $PAGE;
+        $this->scope_weights();
+        $this->manual_item('Q&A quiz');
+        $html = $PAGE->get_renderer('core')->render_from_template(
+            'block_assessmentsummary/summary',
+            $this->export_for($this->student)
+        );
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+        $doc = new \DOMDocument();
+        $doc->loadHTML('<?xml encoding="utf-8"?>' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $labels = [];
+        foreach ((new \DOMXPath($doc))->query('//label') as $label) {
+            $labels[] = trim($label->textContent);
+        }
+        $this->assertContains('Mark for Q&A quiz, as a percentage', $labels);
+    }
+
+    /**
      * The payload is always a string, and the template puts it in data-whatif for the script.
      */
     public function test_rendered_whatif_markup(): void {

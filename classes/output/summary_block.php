@@ -142,17 +142,26 @@ final class summary_block implements \renderable, \templatable {
     }
 
     /**
-     * Whether a drop group shown here holds an item that is hidden from students.
+     * Whether a drop group holds both an item hidden from students and one they can see.
+     *
+     * A group wholly hidden is not offered to students at all, so it needs no warning.
      *
      * @return bool
      */
     private function hidden_in_drop_group(): bool {
+        $hidden = [];
+        $visible = [];
         foreach ($this->summary->rows as $row) {
-            if ($row->dropgroupid !== null && $row->hiddenfromstudents) {
-                return true;
+            if ($row->dropgroupid === null) {
+                continue;
+            }
+            if ($row->hiddenfromstudents) {
+                $hidden[$row->dropgroupid] = true;
+            } else {
+                $visible[$row->dropgroupid] = true;
             }
         }
-        return false;
+        return (bool) array_intersect_key($hidden, $visible);
     }
 
     /**

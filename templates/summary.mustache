@@ -34,7 +34,7 @@
     * datesenabled - whether the Due column is shown
     * colcount - number of columns, including the What-If one when shown
     * segments - the rows (assessments and drop group label rows) split into table bodies: each drop group
-      (label row first) alone, ungrouped runs alone. A row with hasbox gets a mark box; boxlabel is its label.
+      (label row first) alone, ungrouped runs alone. A row with hasbox gets a mark box; boxlabel is its label (HTML-safe).
     * warning - teacher warning text, or null
     * whatifreason - for teachers, why the What-If is not shown, or null
     * showwhatif - whether the What-If is shown
@@ -120,7 +120,7 @@
                 {{#showwhatif}}
                 {{#hasbox}}
                 <td data-label="{{#str}} colwhatif, block_assessmentsummary {{/str}}">
-                    <label class="sr-only visually-hidden" for="block_assessmentsummary-{{uniqid}}-box-{{id}}">{{boxlabel}}</label>
+                    <label class="sr-only visually-hidden" for="block_assessmentsummary-{{uniqid}}-box-{{id}}">{{{boxlabel}}}</label>
                     <input type="text" inputmode="decimal" autocomplete="off" class="form-control form-control-sm block_assessmentsummary-box"
                         id="block_assessmentsummary-{{uniqid}}-box-{{id}}" data-region="whatif-box" data-itemid="{{id}}"
                         data-errorid="block_assessmentsummary-{{uniqid}}-error-{{id}}" aria-invalid="false">
