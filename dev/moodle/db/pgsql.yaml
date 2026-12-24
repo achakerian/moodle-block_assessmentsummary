@@ -1,0 +1,11 @@
+# Database adaptor: PostgreSQL. Chosen with MOODLE_DB_TYPE=pgsql (the default).
+services:
+  db:
+    image: postgres:${MOODLE_DB_VERSION:-16}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: moodle
+      POSTGRES_USER: moodle
+      POSTGRES_PASSWORD: ${MOODLE_DB_PASSWORD:?set MOODLE_DB_PASSWORD in .env}
+    volumes:
+      - moodledb-data:/var/lib/postgresql/data

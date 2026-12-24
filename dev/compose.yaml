@@ -1,0 +1,57 @@
+name: assessmentsummary
+
+# Local Moodle for developing block_assessmentsummary. Run from the repository root:
+#   docker compose -f dev/compose.yaml up -d --build
+#   docker compose -f dev/compose.yaml exec moodle bash /opt/dev/install.sh
+services:
+  moodledb:
+    extends:
+      file: moodle/db/${MOODLE_DB_TYPE:-pgsql}.yaml
+      service: db
+
+  moodle:
+    build:
+      context: ./moodle
+      args:
+        PHP_VERSION: ${MOODLE_PHP_VERSION:-8.3}
+        MOODLE_BRANCH: ${MOODLE_BRANCH:-MOODLE_405_STABLE}
+    image: assessmentsummary-moodle
+    restart: unless-stopped
+    depends_on: [moodledb]
+    environment:
+      MOODLE_DB_TYPE: ${MOODLE_DB_TYPE:-pgsql}
+      MOODLE_DB_HOST: moodledb
+      MOODLE_DB_NAME: moodle
+      MOODLE_DB_USER: moodle
+      MOODLE_DB_PASSWORD: ${MOODLE_DB_PASSWORD:?set MOODLE_DB_PASSWORD in dev/.env}
+      MOODLE_ADMIN_PASSWORD: ${MOODLE_ADMIN_PASSWORD:?set MOODLE_ADMIN_PASSWORD in dev/.env}
+      MOODLE_TEST_PASSWORD: ${MOODLE_TEST_PASSWORD:?set MOODLE_TEST_PASSWORD in dev/.env}
+      MOODLE_WWWROOT: http://localhost:${MOODLE_PORT:-8082}
+    volumes:
+      - moodledata:/var/www/moodledata
+      - phpunitdata:/var/www/phpunitdata
+      - behatdata:/var/www/behatdata
+      # The plugin: this repository's root.
+      - ..:/var/www/html/blocks/assessmentsummary
+      - ./moodle/config.php:/var/www/html/config.php:ro
+      - ./moodle:/opt/dev:ro
+    ports:
+      - "127.0.0.1:${MOODLE_PORT:-8082}:80"
+    networks:
+      default:
+        aliases: [moodle-behat]
+
+  # Browser for Behat scenarios that need JavaScript (arm64-capable image).
+  selenium:
+    image: selenium/standalone-chromium:latest
+    restart: unless-stopped
+    shm_size: 2gb
+    environment:
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+      SE_NODE_MAX_SESSIONS: "1"
+
+volumes:
+  moodledb-data:
+  moodledata:
+  phpunitdata:
+  behatdata:
