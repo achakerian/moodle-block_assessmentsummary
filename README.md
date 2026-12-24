@@ -161,7 +161,7 @@ privacy API as a "null provider".
 | 5.2 | 8.3 or later |
 | 5.3 | 8.3 or later |
 
-Tested on PostgreSQL and MariaDB. The GitHub workflow in `.github/workflows/ci.yml` runs
+Tested on PostgreSQL and MariaDB (Moodle 5.3 itself needs PostgreSQL 17 or MariaDB 11.4). The GitHub workflow in `.github/workflows/ci.yml` runs
 `moodle-plugin-ci` on every combination.
 
 ## Development
@@ -178,7 +178,8 @@ cp dev/.env.example dev/.env     # then fill in the three passwords (see the com
 ```
 
 To try another version, set `MOODLE_BRANCH` (for example `MOODLE_503_STABLE`) and give it its own
-`MOODLE_SITE` name and `MOODLE_PORT`, so the volumes do not clash. The scripts switch to the
+`MOODLE_SITE` name and `MOODLE_PORT`, so the volumes do not clash. Moodle 5.3 also needs
+`MOODLE_DB_VERSION=17` (PostgreSQL) or `11.4` (MariaDB). The scripts switch to the
 `public/` layout for 5.1 and later by themselves.
 
 Do not point the dev setup at a real site: it enables developer debugging and uses throwaway
