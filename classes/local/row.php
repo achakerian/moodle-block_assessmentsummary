@@ -52,6 +52,7 @@ final class row {
      * @param int|null $categoryid Parent grade category id.
      * @param int $itemnumber Grade item number.
      * @param \cm_info|null $cm Course module, null for manual items.
+     * @param bool $isscale True if the item is graded on a scale (no What-If box).
      */
     public function __construct(
         /** @var int Grade item id. */
@@ -70,6 +71,8 @@ final class row {
         public readonly int $itemnumber,
         /** @var \cm_info|null Course module. */
         public readonly ?\cm_info $cm,
+        /** @var bool True if the item is graded on a scale. */
+        public readonly bool $isscale = false,
     ) {
     }
 }

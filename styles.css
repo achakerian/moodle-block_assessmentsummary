@@ -1,0 +1,62 @@
+.block_assessmentsummary .block_assessmentsummary-table {
+    margin-bottom: 0.5rem;
+}
+
+.block_assessmentsummary .block_assessmentsummary-table th[scope="row"] {
+    font-weight: normal;
+}
+
+.block_assessmentsummary .block_assessmentsummary-grouplabel th {
+    font-weight: bold;
+}
+
+.block_assessmentsummary .block_assessmentsummary-droplowest {
+    display: block;
+    font-weight: normal;
+    font-size: 0.875em;
+}
+
+.block_assessmentsummary .block_assessmentsummary-ingroup th[scope="row"] {
+    padding-left: 1rem;
+}
+
+/* Narrow screens: one card per row, each value preceded by its column name. */
+@media (max-width: 575.98px) {
+    .block_assessmentsummary .block_assessmentsummary-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .block_assessmentsummary .block_assessmentsummary-table,
+    .block_assessmentsummary .block_assessmentsummary-table tbody,
+    .block_assessmentsummary .block_assessmentsummary-table tr,
+    .block_assessmentsummary .block_assessmentsummary-table th,
+    .block_assessmentsummary .block_assessmentsummary-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .block_assessmentsummary .block_assessmentsummary-table tr {
+        margin-bottom: 0.5rem;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
+    }
+
+    .block_assessmentsummary .block_assessmentsummary-table th,
+    .block_assessmentsummary .block_assessmentsummary-table td {
+        border: 0;
+    }
+
+    .block_assessmentsummary .block_assessmentsummary-table [data-label]::before {
+        content: attr(data-label) ": ";
+        font-weight: bold;
+    }
+
+    .block_assessmentsummary .block_assessmentsummary-ingroup th[scope="row"] {
+        padding-left: 0.3rem;
+    }
+}

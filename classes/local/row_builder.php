@@ -67,6 +67,150 @@ class row_builder {
     }
 
     /**
+     * Everything the block shows: the rows with weights and dates, in display order, and the checks on them.
+     *
+     * Must be built for the logged in user (dates and course module visibility come from their own view).
+     *
+     * @param weight_calculator $weights Weights for this course.
+     * @param date_resolver $dates Due dates for the logged in user in this course.
+     * @return summary
+     * @throws \coding_exception If this builder is not for the logged in user.
+     */
+    public function build(weight_calculator $weights, date_resolver $dates): summary {
+        global $USER;
+        if ($this->userid !== (int) $USER->id) {
+            throw new \coding_exception('The summary can only be built for the logged in user');
+        }
+
+        $datesenabled = $dates->dates_enabled();
+        $rows = $this->select_rows();
+        $groups = [];
+        $hasunknown = false;
+        foreach ($rows as $row) {
+            $result = $weights->for_item($this->classify()[$row->itemid]['item']);
+            $row->weight = $result->percent;
+            $row->extracredit = $result->extracredit;
+            $row->dropgroupid = null;
+            $row->duedate = null;
+            if ($result->dropgroupid !== null) {
+                $groupid = $result->dropgroupid;
+                if (!array_key_exists($groupid, $groups)) {
+                    $groups[$groupid] = $weights->drop_group($groupid);
+                }
+                if ($groups[$groupid] === null) {
+                    // The group's weight is not known, so neither is the item's share.
+                    $row->weight = null;
+                } else {
+                    $row->dropgroupid = $groupid;
+                }
+            }
+            if ($row->weight === null) {
+                $hasunknown = true;
+            }
+            if ($datesenabled) {
+                $row->duedate = $dates->due_date($row->cm, $row->itemnumber);
+            }
+        }
+        $groups = array_filter($groups);
+        $rows = $this->order($rows, $datesenabled);
+
+        $total = 0.0;
+        foreach ($rows as $row) {
+            if ($row->dropgroupid === null && !$row->extracredit && $row->weight !== null) {
+                $total += $row->weight;
+            }
+        }
+        $leftoutindrop = false;
+        foreach ($groups as $groupid => $group) {
+            $total += $group->percent;
+            if ($this->has_left_out_items_in_category($groupid)) {
+                $leftoutindrop = true;
+            }
+        }
+
+        $reason = null;
+        if ($rows && $hasunknown) {
+            $reason = 'whatifunsupported';
+        } else if ($rows && $leftoutindrop) {
+            $reason = 'whatifhiddenindrop';
+        }
+        return new summary(
+            $rows,
+            $groups,
+            $datesenabled,
+            $rows && $reason === null,
+            $reason,
+            $total,
+            $hasunknown,
+            $weights->needs_regrade(),
+        );
+    }
+
+    /**
+     * Put rows in display order, keeping each drop group's items together at its first item's place.
+     *
+     * @param row[] $rows Rows.
+     * @param bool $datesenabled Order by due date (undated last), else by gradebook order.
+     * @return row[]
+     */
+    private function order(array $rows, bool $datesenabled): array {
+        usort($rows, function (row $a, row $b) use ($datesenabled): int {
+            if ($datesenabled && $a->duedate !== $b->duedate) {
+                if ($a->duedate === null || $b->duedate === null) {
+                    return $a->duedate === null ? 1 : -1;
+                }
+                return $a->duedate <=> $b->duedate;
+            }
+            return $a->sortorder <=> $b->sortorder;
+        });
+
+        $ordered = [];
+        $placed = [];
+        foreach ($rows as $row) {
+            if ($row->dropgroupid === null) {
+                $ordered[] = $row;
+            } else if (!isset($placed[$row->dropgroupid])) {
+                $placed[$row->dropgroupid] = true;
+                foreach ($rows as $member) {
+                    if ($member->dropgroupid === $row->dropgroupid) {
+                        $ordered[] = $member;
+                    }
+                }
+            }
+        }
+        return $ordered;
+    }
+
+    /**
+     * The course's gradable items that can be rows, for the block settings.
+     *
+     * @param int $courseid Course id.
+     * @return string[] Raw item names keyed by grade item id, in gradebook order.
+     */
+    public static function candidate_items(int $courseid): array {
+        $items = array_filter(grade_item::fetch_all(['courseid' => $courseid]) ?: [], [self::class, 'is_candidate']);
+        usort($items, fn($a, $b) => $a->sortorder <=> $b->sortorder);
+        $names = [];
+        foreach ($items as $item) {
+            $names[(int) $item->id] = (string) $item->itemname;
+        }
+        return $names;
+    }
+
+    /**
+     * Whether a grade item can be a row at all: an activity or manual item with a grade, not an outcome.
+     *
+     * @param grade_item $item Grade item.
+     * @return bool
+     */
+    private static function is_candidate(grade_item $item): bool {
+        if (!in_array($item->itemtype, ['mod', 'manual'], true) || !empty($item->outcomeid)) {
+            return false;
+        }
+        return !in_array((int) $item->gradetype, [GRADE_TYPE_NONE, GRADE_TYPE_TEXT], true);
+    }
+
+    /**
      * Rows the user may see, in gradebook sort order, before weights and dates.
      *
      * @return row[]
@@ -164,10 +308,7 @@ class row_builder {
         $modinfo = get_fast_modinfo($this->course, $this->userid);
 
         foreach ($items as $item) {
-            if (!in_array($item->itemtype, ['mod', 'manual'], true) || !empty($item->outcomeid)) {
-                continue;
-            }
-            if (in_array((int) $item->gradetype, [GRADE_TYPE_NONE, GRADE_TYPE_TEXT], true)) {
+            if (!self::is_candidate($item)) {
                 continue;
             }
             $this->classified[(int) $item->id] = [
@@ -218,6 +359,7 @@ class row_builder {
             $item->categoryid ? (int) $item->categoryid : null,
             (int) $item->itemnumber,
             $cm,
+            (int) $item->gradetype === GRADE_TYPE_SCALE,
         );
     }
 }

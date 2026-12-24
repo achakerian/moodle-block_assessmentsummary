@@ -74,17 +74,64 @@ class block_assessmentsummary extends block_base {
     }
 
     /**
-     * Block content (empty for now).
+     * Sets the title from the instance settings.
+     */
+    public function specialization(): void {
+        $title = trim((string) ($this->config->title ?? ''));
+        if ($title === '') {
+            $this->title = get_string('defaulttitle', 'block_assessmentsummary');
+        } else {
+            $this->title = format_string($title, true, ['context' => $this->context]);
+        }
+    }
+
+    /**
+     * The summary table for the logged in user.
+     *
+     * Students get empty content when there is nothing to show, so Moodle hides the block.
      *
      * @return stdClass
      */
     public function get_content() {
+        global $USER;
+
         if ($this->content !== null) {
             return $this->content;
         }
         $this->content = new stdClass();
         $this->content->text = '';
         $this->content->footer = '';
+
+        $course = $this->page->course;
+        if (empty($course->id) || $course->id == SITEID) {
+            return $this->content;
+        }
+        $context = context_course::instance($course->id);
+        $config = $this->config ?? new stdClass();
+        $excluded = (array) ($config->excludeditems ?? []);
+
+        // Everything is built for the logged in user: their own visibility and their own dates.
+        $userid = (int) $USER->id;
+        $builder = new \block_assessmentsummary\local\row_builder($course, $userid, $excluded);
+        $summary = $builder->build(
+            new \block_assessmentsummary\local\weight_calculator((int) $course->id),
+            new \block_assessmentsummary\local\date_resolver($course, $userid),
+        );
+        $canmanage = has_capability('moodle/grade:manage', $context);
+
+        if (!$summary->rows) {
+            if ($canmanage) {
+                $this->content->text = html_writer::tag('p', get_string('noitems', 'block_assessmentsummary'));
+            }
+            return $this->content;
+        }
+
+        $renderable = new \block_assessmentsummary\output\summary_block($summary, $config, $context, $canmanage);
+        $output = $this->page->get_renderer('core');
+        $this->content->text = $output->render_from_template(
+            'block_assessmentsummary/summary',
+            $renderable->export_for_template($output)
+        );
         return $this->content;
     }
 }

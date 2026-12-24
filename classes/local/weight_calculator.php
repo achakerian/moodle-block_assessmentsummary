@@ -98,6 +98,15 @@ class weight_calculator {
     }
 
     /**
+     * Whether Moodle has yet to recalculate the course after a gradebook change (Natural weights blank until then).
+     *
+     * @return bool
+     */
+    public function needs_regrade(): bool {
+        return $this->stale;
+    }
+
+    /**
      * The weight of a grade item.
      *
      * @param grade_item $item Grade item.
