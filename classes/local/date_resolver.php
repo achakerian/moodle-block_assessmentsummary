@@ -27,8 +27,10 @@ namespace block_assessmentsummary\local;
 /**
  * Reads due dates from Moodle's own activity dates, which already include overrides.
  *
- * Moodle applies a user's overrides for the logged in user, so the course module must come from
- * that user's course info. Only ever reads data belonging to the user given to the constructor.
+ * Moodle applies overrides (user and group) in cm_info_dynamic using the global $USER, while
+ * extensions here use the given user id. So the user id must be the logged in user ($USER->id) and
+ * every course module passed to due_date() must come from get_fast_modinfo() built for $USER;
+ * the constructor refuses any other user so one student's dates can never mix with another's.
  *
  * @package    block_assessmentsummary
  * @copyright  2026 Aaron Chakerian
@@ -50,7 +52,8 @@ final class date_resolver {
      * Constructor.
      *
      * @param \stdClass $course The course.
-     * @param int $userid The user whose dates are wanted.
+     * @param int $userid The user whose dates are wanted: must be the logged in user ($USER->id).
+     * @throws \coding_exception If $userid is not the logged in user.
      */
     public function __construct(
         /** @var \stdClass The course. */
@@ -58,6 +61,10 @@ final class date_resolver {
         /** @var int The user whose dates are wanted. */
         private readonly int $userid,
     ) {
+        global $USER;
+        if ($userid !== (int) $USER->id) {
+            throw new \coding_exception('date_resolver can only be used for the logged in user');
+        }
     }
 
     /**

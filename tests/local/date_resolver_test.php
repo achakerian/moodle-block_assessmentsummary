@@ -165,4 +165,13 @@ final class date_resolver_test extends \advanced_testcase {
         $this->assertFalse($resolver->dates_enabled());
         $this->assertNull($resolver->due_date($cm, 0));
     }
+
+    /**
+     * A resolver cannot be built for anyone but the logged in user.
+     */
+    public function test_other_user_refused(): void {
+        $this->setUser($this->student1);
+        $this->expectException(\coding_exception::class);
+        new date_resolver(get_course($this->course->id), (int) $this->student2->id);
+    }
 }
