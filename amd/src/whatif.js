@@ -74,6 +74,12 @@ export const init = async(rootId) => {
             return;
         }
         const result = compute(payload, marks);
+        if (result.attempted === 0) {
+            // Only extra credit so far: no total to show against nothing attempted.
+            totalRegion.textContent = prompt;
+            remainingRegion.textContent = '';
+            return;
+        }
         const values = {
             earned: formatNumber(result.earned),
             attempted: formatNumber(result.attempted),

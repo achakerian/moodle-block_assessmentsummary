@@ -20,8 +20,15 @@
     padding-left: 1rem;
 }
 
-/* Narrow screens: one card per row, each value preceded by its column name. */
-@media (max-width: 575.98px) {
+/* The block sits in a narrow drawer on desktop, so the layout follows the block's own width. */
+.block_assessmentsummary {
+    /* stylelint-disable-next-line csstree/validator -- container queries are newer than Moodle 4.5's stylelint. */
+    container-type: inline-size;
+}
+
+/* Narrow block: one card per row, each value preceded by its column name. */
+/* stylelint-disable-next-line csstree/validator -- as above. */
+@container (max-width: 400px) {
     .block_assessmentsummary .block_assessmentsummary-table thead {
         position: absolute;
         width: 1px;

@@ -76,7 +76,12 @@ final class summary_block implements \renderable, \templatable {
     public function export_for_template(\renderer_base $output): array {
         $showweights = $this->setting('showweights');
         $whatifsetting = $showweights && $this->setting('showwhatif');
-        $showwhatif = $whatifsetting && $this->summary->whatifavailable;
+        $hasbox = false;
+        foreach ($this->summary->rows as $row) {
+            $hasbox = $hasbox || !$row->isscale;
+        }
+        // Nothing to type a mark into means nothing to calculate.
+        $showwhatif = $whatifsetting && $this->summary->whatifavailable && $hasbox;
         $datesenabled = $this->summary->datesenabled;
 
         $rows = [];

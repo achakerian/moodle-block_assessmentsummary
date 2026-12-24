@@ -110,7 +110,7 @@ final class date_resolver {
             $extension = (int) $DB->get_field('assign_user_flags', 'extensionduedate', [
                 'assignment' => $cm->instance,
                 'userid' => $this->userid,
-            ]);
+            ], IGNORE_MULTIPLE);
             if ($extension > $due) {
                 $due = $extension;
             }

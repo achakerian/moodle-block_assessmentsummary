@@ -49,6 +49,22 @@ Feature: The What-If calculator works out a course total from marks the student 
     And I set the field "Mark for Project report, as a percentage" to ""
     Then I should see "Type a mark to see your total." in the "Assessments" "block"
 
+  Scenario: Only extra credit typed keeps the prompt
+    Given the following "grade items" exist:
+      | itemname | course | grademax | aggregationcoef |
+      | Bonus    | C1     | 5        | 1               |
+    And I am on the "Course 1" "grades > gradebook setup" page logged in as "teacher1"
+    And I am on "Course 1" course homepage with editing mode on
+    And I add the "Assessment summary" block
+    And I log out
+    When I log in as "student1"
+    And I am on "Course 1" course homepage
+    And I set the field "Mark for Bonus, as a percentage" to "100"
+    Then I should see "Type a mark to see your total." in the "Assessments" "block"
+    And I should not see "Course total so far"
+    When I set the field "Mark for Quiz 1, as a percentage" to "50"
+    Then I should see "Course total so far:" in the "Assessments" "block"
+
   Scenario: No calculator when a weight is unknown
     Given the following "grade categories" exist:
       | fullname   | course | aggregation |

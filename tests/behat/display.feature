@@ -101,3 +101,15 @@ Feature: The assessment summary block lists a course's assessments
     When I log in as "student1"
     And I am on "Course 2" course homepage
     Then "Assessments" "block" should not exist
+
+  @javascript
+  Scenario: The table fits the block drawer on a desktop screen
+    Given I am on the "Course 1" "grades > gradebook setup" page logged in as "teacher1"
+    And I am on "Course 1" course homepage with editing mode on
+    And I add the "Assessment summary" block
+    And I log out
+    And I change window size to "1366x768"
+    When I log in as "student1"
+    And I am on "Course 1" course homepage
+    Then I should see "Project report" in the "Assessments" "block"
+    And the assessment summary table should fit inside its block

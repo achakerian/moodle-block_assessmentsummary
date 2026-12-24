@@ -185,6 +185,70 @@ final class row_builder_test extends \advanced_testcase {
     }
 
     /**
+     * Teachers see a "hidden from students" flag on activities students cannot see on the course page.
+     */
+    public function test_teacher_flags_activities_students_cannot_see(): void {
+        global $DB;
+        $flags = function (): array {
+            $rows = (new row_builder($this->course, $this->teacher->id, []))->select_rows();
+            return array_map(fn($r) => $r->hiddenfromstudents, array_column($rows, null, 'name'));
+        };
+        $this->assertFalse($flags()['Quiz 1']);
+
+        // Hidden activity.
+        set_coursemodule_visible($this->quiz->cmid, 0);
+        $this->assertTrue($flags()['Quiz 1']);
+        $this->assertFalse($flags()['Project report']);
+        set_coursemodule_visible($this->quiz->cmid, 1);
+        $this->assertFalse($flags()['Quiz 1']);
+
+        // Hidden by the eye icon on the activity itself, grade item untouched.
+        $DB->set_field('course_modules', 'visible', 0, ['id' => $this->project->cmid]);
+        rebuild_course_cache($this->course->id, true);
+        $this->assertTrue($flags()['Project report']);
+        $DB->set_field('course_modules', 'visible', 1, ['id' => $this->project->cmid]);
+
+        // Stealth: available by link, not on the course page.
+        set_config('allowstealth', 1);
+        $DB->set_field('course_modules', 'visibleoncoursepage', 0, ['id' => $this->quiz->cmid]);
+        rebuild_course_cache($this->course->id, true);
+        $this->assertTrue($flags()['Quiz 1']);
+        $DB->set_field('course_modules', 'visibleoncoursepage', 1, ['id' => $this->quiz->cmid]);
+
+        // A restriction that hides the activity entirely, and one that only greys it out.
+        foreach ([[false, true], [true, false]] as [$show, $expected]) {
+            $json = json_encode(['op' => '&', 'c' => [['type' => 'date', 'd' => '>=', 't' => time() + YEARSECS]],
+                'showc' => [$show]]);
+            $DB->set_field('course_modules', 'availability', $json, ['id' => $this->quiz->cmid]);
+            rebuild_course_cache($this->course->id, true);
+            $this->assertSame($expected, $flags()['Quiz 1'], 'showc ' . var_export($show, true));
+        }
+    }
+
+    /**
+     * Students never get a row for an activity they cannot see, and visible ones are not flagged.
+     */
+    public function test_student_rows_unchanged_by_activity_flag(): void {
+        set_coursemodule_visible($this->quiz->cmid, 0);
+        $rows = (new row_builder($this->course, $this->student->id, []))->select_rows();
+        $this->assertSame(['Project report', 'Final exam'], array_column($rows, 'name'));
+        $this->assertSame([false, false], array_column($rows, 'hiddenfromstudents'));
+    }
+
+    /**
+     * A hidden activity in a drop group triggers the teacher's drop-group line.
+     */
+    public function test_teacher_told_when_drop_group_has_hidden_activity(): void {
+        [, $mods] = $this->drop_category();
+        $this->assertNull($this->export_for($this->teacher, true)['whatifreason']);
+        set_coursemodule_visible($mods['g2']->cmid, 0);
+        $this->assertSame(
+            get_string('whatifhiddenindrop', 'block_assessmentsummary'),
+            $this->export_for($this->teacher, true)['whatifreason']
+        );
+    }
+
+    /**
      * Restricted activities show unlinked when greyed out, or vanish.
      */
     public function test_restricted_activity_shown_unlinked(): void {
@@ -794,6 +858,26 @@ final class row_builder_test extends \advanced_testcase {
             $this->export($this->summary_for($this->student), false, ['showwhatif' => 0])
         );
         $this->assertStringNotContainsString('data-whatif', $html);
+        $this->assertStringNotContainsString('<input', $html);
+        $this->assertStringNotContainsString(get_string('whatifnote', 'block_assessmentsummary'), $html);
+    }
+
+    /**
+     * No What-If at all when no row has a box to type in.
+     */
+    public function test_no_whatif_when_no_row_has_a_box(): void {
+        global $PAGE;
+        $this->scope_weights();
+        $scale = $this->getDataGenerator()->create_scale();
+        foreach ([$this->quizitem, $this->projectitem, $this->examitem] as $item) {
+            $item->gradetype = GRADE_TYPE_SCALE;
+            $item->scaleid = $scale->id;
+            $item->update();
+        }
+        $export = $this->export_for($this->student);
+        $this->assertFalse($export['showwhatif']);
+        $this->assertSame('', $export['whatifjson']);
+        $html = $PAGE->get_renderer('core')->render_from_template('block_assessmentsummary/summary', $export);
         $this->assertStringNotContainsString('<input', $html);
         $this->assertStringNotContainsString(get_string('whatifnote', 'block_assessmentsummary'), $html);
     }

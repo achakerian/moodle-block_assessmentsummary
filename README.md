@@ -41,8 +41,15 @@ Screenshots to add before release:
 
 You need Moodle 4.5, 5.2 or 5.3 (PostgreSQL, MySQL or MariaDB).
 
-**From a ZIP file.** Build the ZIP so that it holds a single folder named `assessmentsummary`, then
-use *Site administration › Plugins › Install plugins* and upload it.
+**From a ZIP file.** The ZIP must hold a single folder named `assessmentsummary`. Build it from the
+repository root with:
+
+```
+git archive --format=zip --prefix=assessmentsummary/ HEAD -o assessmentsummary.zip
+```
+
+GitHub's "Download ZIP" will not install as it is: its folder has the repository's name, not
+`assessmentsummary`. Upload the built ZIP in *Site administration › Plugins › Install plugins*.
 
 **By hand.** Put the plugin folder at:
 
@@ -91,7 +98,8 @@ that is hidden in the gradebook (including "hidden until" a future date), an ite
 category, or an activity they cannot see on the course page. A hidden item's name, weight and date
 appear nowhere in what the student receives, including the data the What-If uses. Activities that
 are shown greyed out because of a restriction stay in the list, without a link. Teachers see
-everything, with hidden items marked "Hidden from students".
+everything, with anything hidden from students (a hidden grade item or category, or an activity
+students cannot see on the course page) marked "Hidden from students".
 
 **Supported grading methods.** Weights are worked out for **Natural** and **Weighted mean of
 grades**. Every category from the item up to the course must use one of these. If any does not, the
@@ -130,17 +138,24 @@ unsupported grading method or a calculated total.
 
 ## The What-If calculator
 
-Total so far is the weighted average of the marks you have typed: each mark counts for its item's
-weight, and the percentage is shown against only the items you have filled in. "Still to come" is
-the weight of the items you have not filled in, so it shows what is left. Extra credit adds to the
-total without adding to the amount attempted. In a drop-lowest category, the lowest marks you have
-typed are dropped once enough are filled in, as Moodle does.
+The total is **marks earned out of the weight of the assessments you have typed marks for**. Each
+mark counts for its item's weight, so an 85% mark on a 10% quiz earns 8.5 out of 10, and the
+percentage is shown against only the items you have filled in. For example, "36.5 / 50 (73%)" means
+36.5 earned out of 50 attempted. "Still to come" is the weight of the items you have not filled in.
+Extra credit adds to the total without adding to the amount attempted. If you have typed marks for
+extra credit items only, the block keeps asking for a mark instead of showing a total. In a
+drop-lowest category, the lowest marks you have typed are dropped only once enough marks are typed
+for Moodle to apply the rule.
 
-It is an estimate only, and says so on the block.
+Once every mark is typed, the total matches the gradebook for the supported courses described
+above. While it is only partly filled in, the estimate can differ from the gradebook's own running
+total in courses with weighted categories, because Moodle works out a running total in its own way
+there. It is an estimate only, and says so on the block.
 
 The calculator is **not shown**:
 
 - when the setting is off, or weights are off;
+- when no row has a box to type in (for example, every item is graded on a scale);
 - when any weight is blank (nothing is shown in its place for students; a teacher sees a line
   saying why);
 - to students when a drop-lowest category contains items they cannot see, because Moodle counts
@@ -154,6 +169,8 @@ their browser: nothing is stored or sent, and a reload clears it. The block impl
 privacy API as a "null provider".
 
 ## Supported versions
+
+`version.php` allows Moodle 4.5 to 5.3, but 4.5, 5.2 and 5.3 are the tested versions.
 
 | Moodle | PHP |
 |---|---|

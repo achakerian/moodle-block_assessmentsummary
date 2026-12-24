@@ -348,6 +348,10 @@ class row_builder {
                 return null;
             }
             $url = $cm->uservisible ? $cm->url : null;
+            // A user who can see hidden activities gets the row flagged when students would not see the activity.
+            if ($canviewhidden && !$hidden) {
+                $hidden = !$cm->visible || $cm->is_stealth() || ($cm->available === false && $cm->availableinfo === '');
+            }
         }
 
         return new row(
