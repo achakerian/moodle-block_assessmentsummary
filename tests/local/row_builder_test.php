@@ -961,10 +961,12 @@ final class row_builder_test extends \advanced_testcase {
         $this->assertFalse($byname['Quiz 1']['hiddenfromstudents']);
         $this->assertSame('10', $byname['Quiz 1']['weight']);
         $this->assertTrue($byname['Quiz 1']['hasweight']);
+        $this->assertSame(userdate(self::BASE, "%a %d\u{00A0}%b"), $byname['Quiz 1']['due']);
         $this->assertSame(
             userdate(self::BASE, get_string('strftimedaydatetime', 'langconfig')),
-            $byname['Quiz 1']['due']
+            $byname['Quiz 1']['duefull']
         );
+        $this->assertSame('', $byname['Final exam']['duefull']);
         $this->assertSame(get_string('nodate', 'block_assessmentsummary'), $byname['Final exam']['due']);
         $this->assertNotEmpty($byname['Quiz 1']['url']);
         $this->assertNull($byname['Final exam']['url']);

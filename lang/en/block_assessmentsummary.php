@@ -42,6 +42,7 @@ $string['nodate'] = 'No date set';
 $string['noitems'] = 'No graded items in this course yet.';
 $string['pluginname'] = 'Assessment summary';
 $string['privacy:metadata'] = 'The assessment summary block does not store any personal data.';
+$string['strftimedue'] = '%a %d %b';
 $string['warningstale'] = 'Some weights will show once the gradebook has been recalculated. Open Gradebook setup to recalculate.';
 $string['warningtotal'] = 'The weights shown add up to {$a}%, not 100%. Check Gradebook setup.';
 $string['warningunknown'] = 'Some weights cannot be shown because of how this course\'s gradebook is set up (for example, an unsupported grading method, a calculated total, or a \'keep highest\' rule). Only natural and weighted mean without these are supported.';

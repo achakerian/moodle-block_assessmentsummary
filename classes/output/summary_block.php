@@ -207,10 +207,15 @@ final class summary_block implements \renderable, \templatable {
         $hasweight = $row->dropgroupid === null && !$row->extracredit && $row->weight !== null;
         $name = $this->format_name($row->name);
         $due = '';
+        $duefull = '';
         if ($datesenabled) {
-            $due = $row->duedate === null
-                ? get_string('nodate', 'block_assessmentsummary')
-                : userdate($row->duedate, get_string('strftimedaydatetime', 'langconfig'));
+            if ($row->duedate === null) {
+                $due = get_string('nodate', 'block_assessmentsummary');
+            } else {
+                // Short in the table so it fits the drawer; the full date and time show on hover.
+                $due = userdate($row->duedate, get_string('strftimedue', 'block_assessmentsummary'));
+                $duefull = userdate($row->duedate, get_string('strftimedaydatetime', 'langconfig'));
+            }
         }
         return [
             'islabel' => false,
@@ -223,6 +228,7 @@ final class summary_block implements \renderable, \templatable {
             'extracredit' => $row->extracredit,
             'hasweight' => $hasweight,
             'weight' => $hasweight ? self::format_number($row->weight) : '',
+            'duefull' => $duefull,
             'due' => $due,
             'hasbox' => !$row->isscale,
             // The template prints boxlabel with triple braces: it must stay built from format_string output.

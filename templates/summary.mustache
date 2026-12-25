@@ -115,7 +115,7 @@
                 </td>
                 {{/showweights}}
                 {{#datesenabled}}
-                <td data-label="{{#str}} coldue, block_assessmentsummary {{/str}}">{{due}}</td>
+                <td class="block_assessmentsummary-due" data-label="{{#str}} coldue, block_assessmentsummary {{/str}}"{{#duefull}} title="{{duefull}}"{{/duefull}}>{{due}}</td>
                 {{/datesenabled}}
                 {{#showwhatif}}
                 {{#hasbox}}

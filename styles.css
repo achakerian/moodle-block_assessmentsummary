@@ -20,6 +20,21 @@
     padding-left: 1rem;
 }
 
+/* The mark box only needs room for "100" or "72.5". (A due date can wrap after the weekday only:
+   the day and month are joined by a no-break space in the strftimedue string.) */
+.block_assessmentsummary .block_assessmentsummary-table .block_assessmentsummary-box {
+    width: 3.5rem;
+    min-width: 3rem;
+}
+
+/* Drawer-width block: slightly smaller text so the four columns fit without scrolling. */
+/* stylelint-disable-next-line csstree/validator -- container queries are newer than Moodle 4.5's stylelint. */
+@container (max-width: 360px) {
+    .block_assessmentsummary .block_assessmentsummary-table {
+        font-size: 0.875rem;
+    }
+}
+
 /* The block sits in a narrow drawer on desktop, so the layout follows the block's own width. */
 .block_assessmentsummary {
     /* stylelint-disable-next-line csstree/validator -- container queries are newer than Moodle 4.5's stylelint. */
@@ -28,7 +43,7 @@
 
 /* Narrow block: one card per row, each value preceded by its column name. */
 /* stylelint-disable-next-line csstree/validator -- as above. */
-@container (max-width: 400px) {
+@container (max-width: 260px) {
     .block_assessmentsummary .block_assessmentsummary-table thead {
         position: absolute;
         width: 1px;

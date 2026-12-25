@@ -25,6 +25,7 @@ Under the table: "Course total so far: 36.5 / 50 (73%)" and "Still to come: 50%"
 - The **due date** is the viewing student's own date, so a quiz override or an assignment extension
   shows for that student only. Nobody sees another person's extended date.
 - Rows are in due date order, with undated items last.
+- Dates are short ("Fri 5 Mar") so the table fits the side drawer; hover over a date to see the full date and time.
 - The **What-If** column has a box for each row. Type a mark from 0 to 100 and the total updates
   as you type. Anything that is not a number from 0 to 100 shows an error beside that box and is
   left out of the total. Scale items have no box and count as "still to come".
