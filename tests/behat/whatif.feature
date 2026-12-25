@@ -1,3 +1,8 @@
+# Behat scenarios for block_assessmentsummary.
+#
+# @package    block_assessmentsummary
+# @copyright  2026 Aaron Chakerian
+# @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 @block @block_assessmentsummary @javascript
 Feature: The What-If calculator works out a course total from marks the student types
   In order to see how I am going

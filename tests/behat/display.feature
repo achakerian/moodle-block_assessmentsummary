@@ -1,3 +1,8 @@
+# Behat scenarios for block_assessmentsummary.
+#
+# @package    block_assessmentsummary
+# @copyright  2026 Aaron Chakerian
+# @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 @block @block_assessmentsummary
 Feature: The assessment summary block lists a course's assessments
   In order to plan my work
