@@ -13,8 +13,8 @@ grade, a submission or any progress, and it stores nothing.
 
 | Assessment | Weight | Due | What if I get… |
 |---|---|---|---|
-| Quiz 1 | 10% | Fri 20 March, 5:00 pm | `85` % |
-| Project report | 40% | Mon 4 May, 11:55 pm | `70` % |
+| Quiz 1 | 10% | Fri 20 Mar | `85` % |
+| Project report | 40% | Mon 4 May | `70` % |
 | Final exam | 50% | No date set | |
 
 Under the table: "Course total so far: 36.5 / 50 (73%)" and "Still to come: 50%".
