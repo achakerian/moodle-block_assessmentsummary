@@ -1,0 +1,4 @@
+# The dev/ folder is the local Docker setup, not part of the plugin (it is left out of the ZIP).
+filter:
+  notPaths:
+    - dev

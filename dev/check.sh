@@ -16,6 +16,17 @@ echo "== grunt amd"
 mexec sh -c "cd $P && if [ -d amd/src ]; then npx --no-install grunt amd; else echo 'no amd/src yet'; fi"
 echo "== stylelint"
 mexec sh -c "cd $P && npx --no-install grunt stylelint:css"
+echo "== mustache example context"
+# Same rule as moodle-plugin-ci: a comment ends at the first "}}", so the example must still parse.
+mexec php -r 'foreach (glob($argv[1] . "/templates/*.mustache") as $f) {
+    preg_match_all("/\{\{!(.*?)\}\}/s", file_get_contents($f), $m);
+    foreach ($m[1] as $c) {
+        if (preg_match("/Example context \(json\):(.*)$/s", $c, $j) && json_decode(trim($j[1])) === null) {
+            fwrite(STDERR, "$f: example context is not valid JSON (a \"}}\" inside it ends the comment)\n");
+            exit(1);
+        }
+    }
+}' "$P"
 echo "== amd/build is current"
 git diff --exit-code -- amd/build
 echo "all checks passed"

@@ -43,6 +43,7 @@ Feature: The assessment summary block lists a course's assessments
       | Quiz 1         | 10%    |
       | Project report | 40%    |
     And "Quiz 1" "text" should appear before "Project report" "text" in the "Assessments" "block"
+    And I should not see "isgroup" in the "Assessments" "block"
     And "Project report" "text" should appear before "Final exam" "text" in the "Assessments" "block"
 
   Scenario: Student does not see a hidden item
