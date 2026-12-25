@@ -29,13 +29,30 @@ Under the table: "Course total so far: 36.5 / 50 (73%)" and "Still to come: 50%"
   as you type. Anything that is not a number from 0 to 100 shows an error beside that box and is
   left out of the total. Scale items have no box and count as "still to come".
 
-Screenshots to add before release:
+### Screenshots
 
-- [ ] Student view on a desktop screen
-- [ ] Student view at phone width
-- [ ] Student view with a What-If total
-- [ ] Teacher view with a warning
-- [ ] The block settings form
+Taken on Moodle 4.5 with the Boost theme, in a demo course.
+
+A student's course page on a desktop screen, with the block in the right-hand drawer:
+
+![Student view on a desktop screen](screenshots/student-desktop.png)
+
+The same student with some marks typed in. Only the best two quizzes count, so the total is
+(8 + 9) out of 20 plus 78% of the 30% essay, which is 40.4 out of 50:
+
+![Student view with a What-If total](screenshots/student-whatif.png)
+
+At phone width:
+
+![Student view at phone width](screenshots/student-phone.png)
+
+A teacher who has left the lab report out of the block sees a warning that the weights no longer add up to 100%:
+
+![Teacher view with a warning](screenshots/teacher-warning.png)
+
+The block settings:
+
+![The block settings form](screenshots/settings-form.png)
 
 ## Install
 
